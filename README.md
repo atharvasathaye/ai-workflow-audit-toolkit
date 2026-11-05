@@ -4,6 +4,10 @@ This toolkit provides engineering teams with a structured methodology and the te
 
 It moves the conversation from "the new tool feels faster" to "the new tool saved us 25% on these specific tasks, but is net-negative on architectural refactoring unless provided with sprint context."
 
+## Reading the example data
+
+In the [mock audit](data/audit_results.csv), scaffolding a REST controller takes 25 minutes manually and 5 with assistance. The dashboard calculates 20 minutes saved, or 80% of the baseline. In the same file, migrating an authentication wrapper takes 90 minutes manually and 110 with assistance, a 20-minute loss. These illustrative records show why the dashboard reports rework and quality alongside speed. They do not measure productivity at an employer.
+
 ## Components
 
 1. **Measurement Protocol (`docs/measurement_protocol.md`):** A rigorous framework for instrumenting 15 recurring sprint tasks and tracking baseline vs. assisted time.
