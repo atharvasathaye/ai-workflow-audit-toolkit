@@ -1,5 +1,8 @@
 import subprocess
 import json
+
+# `gh issue list` returns 30 issues unless told otherwise, which caps every count below.
+ISSUE_LIMIT = "1000"
 try:
     from mcp.server.fastmcp import FastMCP
 except ImportError:
@@ -19,7 +22,8 @@ def get_open_tickets(repo: str) -> str:
     """
     try:
         result = subprocess.run(
-            ["gh", "issue", "list", "--repo", repo, "--state", "open", "--json", "number,title,labels,updatedAt"], 
+            ["gh", "issue", "list", "--repo", repo, "--state", "open", "--limit", ISSUE_LIMIT,
+             "--json", "number,title,labels,updatedAt"], 
             capture_output=True, text=True, check=True
         )
         issues = json.loads(result.stdout)
@@ -44,11 +48,11 @@ def get_sprint_burndown(repo: str) -> str:
     """
     try:
         open_res = subprocess.run(
-            ["gh", "issue", "list", "--repo", repo, "--state", "open", "--json", "number"], 
+            ["gh", "issue", "list", "--repo", repo, "--state", "open", "--limit", ISSUE_LIMIT, "--json", "number"], 
             capture_output=True, text=True, check=True
         )
         closed_res = subprocess.run(
-            ["gh", "issue", "list", "--repo", repo, "--state", "closed", "--json", "number"], 
+            ["gh", "issue", "list", "--repo", repo, "--state", "closed", "--limit", ISSUE_LIMIT, "--json", "number"], 
             capture_output=True, text=True, check=True
         )
         
@@ -75,7 +79,7 @@ def get_sprint_burndown(repo: str) -> str:
 @mcp.tool()
 def search_docs(query: str, repo: str) -> str:
     """
-    Search for documentation, issues, or PRs matching a specific query in the repository.
+    Search the repository's issues (open and closed) for a query.
     This provides critical context for the automation tools without needing copy-pasting.
     """
     try:
@@ -89,7 +93,7 @@ def search_docs(query: str, repo: str) -> str:
             
         output = f"Search Results for '{query}':\n"
         for item in items[:5]: # limit to top 5 to save context window
-            body_snippet = item.get('body', '')[:150].replace('\n', ' ') + '...'
+            body_snippet = (item.get('body') or '')[:150].replace('\n', ' ') + '...'
             output += f"- #{item['number']}: {item['title']}\n  Snippet: {body_snippet}\n"
         return output
     except subprocess.CalledProcessError as e:

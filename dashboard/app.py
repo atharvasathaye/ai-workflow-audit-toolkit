@@ -1,5 +1,4 @@
 import streamlit as st
-import pandas as st_pandas
 import pandas as pd
 import altair as alt
 
@@ -68,7 +67,7 @@ chart = alt.Chart(melted_df).mark_bar().encode(
     xOffset='Method:N'
 ).properties(height=400)
 
-st.altair_chart(chart, use_container_width=True)
+st.altair_chart(chart, width="stretch")
 
 
 # --- Rework & Quality ---
@@ -83,7 +82,7 @@ with col_q1:
         color='Task Category:N',
         tooltip=['Task Description', 'Rework Rate (%)', 'Quality Score (1-5)', 'Net-Negative Flag']
     ).interactive()
-    st.altair_chart(scatter, use_container_width=True)
+    st.altair_chart(scatter, width="stretch")
 
 with col_q2:
     st.subheader("Net-Negative Tasks (Where Automation Hurt)")
@@ -96,7 +95,7 @@ with col_q2:
 
 # --- Raw Data ---
 with st.expander("View Raw Audit Data"):
-    st.dataframe(df, use_container_width=True)
+    st.dataframe(df, width="stretch")
 
 st.markdown("---")
 st.caption("Toolkit powered by the Engineering Workflow Audit framework.")
