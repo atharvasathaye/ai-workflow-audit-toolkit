@@ -4,7 +4,7 @@ import altair as alt
 
 st.set_page_config(page_title="Engineering Workflow Audit Dashboard", layout="wide")
 
-st.title("🚀 Engineering Tooling Adoption & ROI Dashboard")
+st.title("Coding assistant audit")
 st.markdown("""
 This dashboard visualizes the results of our **Engineering Tooling Baseline Audit**.
 It compares manual task execution times (Baseline) against automation-assisted execution times across 15 standard sprint tasks.
