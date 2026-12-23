@@ -80,7 +80,7 @@ def get_sprint_burndown(repo: str) -> str:
 def search_docs(query: str, repo: str) -> str:
     """
     Search the repository's issues (open and closed) for a query.
-    This provides critical context for the automation tools without needing copy-pasting.
+    Gives the assistant past discussion without anyone pasting it in.
     """
     try:
         result = subprocess.run(

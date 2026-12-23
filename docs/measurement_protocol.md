@@ -1,32 +1,43 @@
-# Engineering Tooling Measurement Protocol
+# Measurement protocol
 
-**Objective:** Establish a statistically significant, unbiased baseline of engineering task velocity and quality before and after introducing new automated coding tools.
+How to time a team's recurring tasks with and without a coding assistant, so the comparison is fair enough to act on.
 
-## 1. Task Selection (The "Instrumented 15")
-We selected 15 recurring engineering and project management tasks that occur in every sprint. These tasks avoid rare "hero" debugging sessions and focus on the day-to-day grind.
+## Tasks
 
-**Categories:**
-1. **Scaffolding:** Generating boilerplate, unit test scaffolding, database migration shells.
-2. **Documentation:** Writing PR descriptions, inline docstrings, release notes.
-3. **Refactoring:** Converting classes to dataclasses, abstracting repeated logic, renaming variables across files.
-4. **Project Management:** Triaging bug reports, writing acceptance criteria, mapping dependencies.
-5. **Context Gathering:** Finding the right file for a feature, understanding a legacy function, summarizing sprint burndown.
+Pick 15 tasks that come up every sprint, three from each group. Skip rare one-off debugging; it can't be compared.
 
-## 2. Methodology
-To control for the "learning effect" (where doing a task a second time is naturally faster):
-1. **Control Group (Manual):** Tasks are performed manually during Sprint 1. Time is tracked using a stopwatch.
-2. **Experimental Group (Assisted):** Similar (but distinct) tasks from the same categories are performed in Sprint 2 using new code generation tools.
-3. **The MCP Intervention:** In Sprint 3, the CLI tool is equipped with a custom Model Context Protocol (MCP) server that connects directly to our GitHub Projects/Jira backlog.
+| Group | Examples |
+|---|---|
+| Scaffolding | REST controller boilerplate, test setup, migration shells |
+| Documentation | PR descriptions, docstrings, release notes |
+| Refactoring | classes to dataclasses, pulling out repeated logic, renames across files |
+| Project management | bug triage, acceptance criteria, dependency mapping |
+| Context gathering | finding the right file, reading a legacy function, summarizing the sprint |
 
-## 3. Metrics Tracked
-- **Median Time per Task (Minutes):** Time from starting the task to opening the PR or updating the ticket.
-- **Rework Rate (%):** The percentage of tasks requiring manual correction after the the tool generated the output.
-- **Net-Negative Flag (Boolean):** Did the tool generate invalid code or break something so badly that it took *longer* to fix than doing it manually?
-- **Quality Score (1-5):** Subjective score (1 = Unusable, 5 = Ready for production without edits).
+## Design
 
-## 4. Execution Steps
-1. **Record Baseline:** Engineers log time in the `audit_results.csv` sheet for 5 days.
-2. **Introduce Assistants:** Teams get licenses.
-3. **Record Tool-Assisted Passes:** Repeat logging for 5 days.
-4. **Deploy MCP:** Hook the CLI tool into our internal context.
-5. **Final Evaluation:** Run the Streamlit dashboard to generate the scorecard.
+1. **Sprint 1, manual.** Each task is done by hand and timed.
+2. **Sprint 2, assisted.** Similar but different tasks from the same groups are done with the assistant. Using different tasks avoids the second attempt being faster just because it is the second attempt.
+3. **Sprint 3, assisted with context.** Same as sprint 2, with the MCP server in `mcp_server/` giving the assistant the sprint backlog.
+
+## What gets recorded
+
+One row per task in `data/audit_results.csv`:
+
+| Column | Meaning |
+|---|---|
+| Baseline Time (mins) | start of the task to PR opened or ticket updated, by hand |
+| Tool-Assisted Time (mins) | the same, with the assistant |
+| Rework Rate (%) | share of the assistant's output that had to be corrected |
+| Net-Negative Flag | the assisted attempt took longer than doing it by hand |
+| Quality Score (1-5) | 1 unusable, 5 ready to merge without edits |
+
+`dashboard/app.py` reads that file and reports time saved, rework and the net-negative tasks.
+
+## Limits
+
+- Sprints run in order, so anything else that changes between sprints (team, workload, the codebase) is mixed into the result.
+- Fifteen tasks is enough to see large differences by group, not small ones.
+- Quality is self-scored by the person who did the task.
+
+The CSV in this repo is mock data written to show how the dashboard reads; it is not a measurement.
